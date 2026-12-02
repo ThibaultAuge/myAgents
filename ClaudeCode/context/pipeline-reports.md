@@ -87,6 +87,7 @@ Brief description of what was implemented.
 |---|---|---|
 | Tests | ✅ / ⏭ / ⚠️ / 🚫 | |
 | Review | ✅ / ⏭ / ⚠️ / 🚫 | |
+| Human validation | ✅ / ⏭ | (✅ = approved, with rounds of requested changes if any, and any post-approval change to visible behavior; ⏭ = skipped at the user's request) |
 | SEO | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, or opted out by user: reason (key)) |
 | Accessibility | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, or opted out by user: reason (key)) |
 | Security | ✅ / ⏭ / ⚠️ / 🚫 | |

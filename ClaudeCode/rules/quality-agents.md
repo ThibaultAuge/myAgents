@@ -33,7 +33,7 @@ diff triggers neither.
 The user can opt a project out of `phoenix-wright`, `timmy`, and `gatsby`, and only
 those, in their personal file `~/.claude/agent-opt-outs.md`, never in a project file. An
 opted-out agent is called neither in planning nor in implementation. Before Phase 3 of
-planning and before Wave 2, and whenever the user asks in their own chat words to opt a
+planning and before Wave 2b, and whenever the user asks in their own chat words to opt a
 project out or back in, read `~/.claude/context/agent-opt-outs.md` and follow it. Only
 the main session reads or writes the opt-out file; subagents never touch it.
 
