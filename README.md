@@ -43,17 +43,27 @@ Restart Claude Code after copying. Agents, rules, and skills load at startup. Fi
 
 ### Recommended permission rule
 
-The main session updates the user knowledge profile silently. Without a permission rule, Claude Code asks you to approve each write. To allow those writes, add this rule to `~/.claude/settings.json`. If the file already has a `permissions` block, merge the `allow` entry into it:
+The main session updates the user knowledge profile silently. Without a permission rule, Claude Code asks you to approve each write. To allow those writes, add the rule to the `allow` list in `~/.claude/settings.json`. The first entry covers the profile. The last two entries are optional and cover the session notebook, described below. If the file already has a `permissions` block, merge the entries into it:
 
 ```json
 {
   "permissions": {
-    "allow": ["Edit(~/.claude/user-knowledge.md)"]
+    "allow": [
+      "Edit(~/.claude/user-knowledge.md)",
+      "Edit(**/plans/session-notes/*.md)",
+      "Edit(**/plans/session-notes/.gitignore)"
+    ]
   }
 }
 ```
 
 The rule in `ClaudeCode/rules/user-knowledge.md` points to this section for the same setting.
+
+The session notebook is a status file for long topics. It is described in `ClaudeCode/rules/session-notes.md`. Without the two optional entries, each notebook update asks for approval. Before you add them, note these points:
+
+- **Start Claude Code at the project root.** The patterns are relative to the directory where Claude Code starts. They match only when it starts at the project root. Otherwise each notebook write prompts you.
+- **The rules apply to every project on the machine.** That includes clones you did not write. The rule itself refuses to write when `plans/` or `plans/session-notes/` is a symlink or a junction, so a cloned repository cannot redirect the notebook elsewhere.
+- **`Edit` rules also cover the `Write` tool.** The notebook is created with `Write`, so the same rule allows it.
 
 ## Claude Code configuration
 
@@ -124,6 +134,7 @@ Rules are Markdown files that the main session follows. They do not run as separ
 | `rules/implementation.md` | Executes an approved plan. Delegates the lots the plan marks delegable, classifies changes, runs the quality gates in three waves, and writes the final summary. |
 | `rules/quality-agents.md` | Routes changed files to subagents and defines the shared severity vocabulary. |
 | `rules/user-knowledge.md` | Rules for the user knowledge profile. |
+| `rules/session-notes.md` | Session notebook. On long topics, keeps a short status file per session in `plans/session-notes/`: lots, open questions, decisions, and the next step. The folder ignores itself, so the file is never committed. Claude re-reads it after a compaction or a resume. |
 
 Detailed templates and report formats live in `context/`. Each rule names the file to read at the step that needs it.
 
@@ -175,6 +186,7 @@ A skill loads instructions into the current session and runs inline, rather than
 |---|---|---|
 | `jira-comment` | `ClaudeCode/skills/jira-comment/SKILL.md` | Drafts a short English status comment for a Jira ticket from the session, the branch, and the open pull request. It pre-approves a fixed list of read-only `git` and `gh` commands and prints the comment. It never reads from or writes to Jira. Run it as `/jira-comment [TICKET-KEY]`. |
 | `knowledge` | `ClaudeCode/skills/knowledge/SKILL.md` | Displays or corrects the user knowledge profile. `/knowledge` shows the profile, `/knowledge <domain> <level>` sets a level from 0 to 4, and `/knowledge forget <domain>` removes a row. It has no `allowed-tools` grant and writes only `~/.claude/user-knowledge.md`. |
+| `progress` | `ClaudeCode/skills/progress/SKILL.md` | Shows where the current session's work stands, from its session notebook: lots done and pending, what is blocked, what waits on you, and the next step. Read-only, with no `allowed-tools` grant. Run it as `/progress`. The name avoids `/status`, which is a built-in Claude Code command. |
 | `pr-review` | `ClaudeCode/skills/pr-review/SKILL.md` | Reviews someone else's GitHub pull request, read-only. It checks the PR out in a temporary worktree with Git hooks, symlinks, and the LFS filter disabled, so the checkout runs none of the PR's code. It relies on the PR's GitHub checks for tests; add `--tests` to also run the PR's install, tests, and typecheck locally. It runs the read-only audit agents that apply, checks the reviewed repository's own rules, and verifies every finding. It prints one report in your language: what the PR is meant to do, findings graded Critical (never merge), Major (merge only by accepting the risk), or Minor, each tagged with its code owners, any gross mismatch with the request, and a merge verdict. It never writes to GitHub. It pre-approves only `gh pr view` and `gh issue view`; the `git` commands still prompt. Run it as `/pr-review <PR URL or number> [@org/team] [--tests]`. |
 
 ### Notes
@@ -182,7 +194,7 @@ A skill loads instructions into the current session and runs inline, rather than
 - Filenames are kebab-case and match the `name:` field exactly.
 - `oracle` is the only agent with web tools. The main session also has web tools. Its purpose is **isolation**: it reads external content in a separate context and returns a structured brief, which limits prompt-injection exposure.
 - `turing` forces calculations through a tool instead of model inference. The implementation rules require it for every numeric result.
-- Every agent and skill is named in the rules, so the main session can trigger it. `jira-comment` is named in `rules/implementation.md`, `knowledge` in `rules/user-knowledge.md`, and `pr-review` in `rules/quality-agents.md`.
+- Every agent and skill is named in the rules, so the main session can trigger it. `jira-comment` is named in `rules/implementation.md`, `knowledge` in `rules/user-knowledge.md`, and `pr-review` in `rules/quality-agents.md`, and `progress` in `rules/session-notes.md`.
 - Copying a skill to `~/.claude/skills/` makes it available in every Claude Code project on that machine. Coordinate with teammates if several projects share one workstation.
 - Copies in `~/.claude/` are not updated automatically. Each skill has a `metadata.version` field in its frontmatter. Compare the version of a deployed copy with the staged one to detect a stale copy.
 
