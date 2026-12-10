@@ -21,10 +21,14 @@ the user's word.
       resume" section says. With none, say that this session has no notebook yet; with
       some, name them and ask which one is this session's. Stop either way.
 2. Answer in the conversation's language, in a few lines:
-   - where the work stands: lots done, in progress, and pending;
-   - what is blocked, and by which question;
-   - what waits on the user, first;
-   - the next step.
+   - what waits on the user, first: questions to settle, people to ask;
+   - where the lots stand: done, in progress, to do, blocked and by what;
+   - the delivery steps still to do, in order (merge order, actions after a merge); the
+     first unfinished step, or the current 🔄 lot when there are no steps, is the next
+     step;
+   - the decisions made since the last time the user saw them, or all of them if asked.
+
+   Keep the notebook's status emojis (✅ 🔄 ⬜ ⛔) in front of each item.
 3. If something in the conversation since the last update contradicts the notebook, say
    so in one line. Do not fix it here: the main session updates the notebook on its next
    event.

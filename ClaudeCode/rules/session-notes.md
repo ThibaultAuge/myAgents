@@ -3,7 +3,8 @@
 This rule is applied only by the main session. A subagent never creates, reads for its own
 use, or edits a session notebook.
 
-On long topics the user loses track of lots, open questions, and decisions. The session
+On long topics the user loses track of lots, delivery steps, open questions, and
+decisions. The session
 notebook keeps that state in one short Markdown file, so it outlives compaction and
 resumption. It is lighter than a plan: a status board, not a specification.
 
@@ -53,7 +54,8 @@ again in chat.
 
 ## When to create it
 
-Create it, without asking, as soon as the conversation holds lots, open questions, or
+Create it, without asking, as soon as the conversation holds lots, delivery steps, open
+questions, or
 decisions worth tracking: typically when a plan is approved, or when the user lists
 several points to work through. A short exchange gets no notebook. Before creating it,
 read `~/.claude/context/session-notes-template.md` for its format.
@@ -63,20 +65,22 @@ read `~/.claude/context/session-notes-template.md` for its format.
 Update it in the same turn whenever one of these happens:
 
 - a lot starts, finishes, or is blocked;
+- a delivery step appears, changes order, or is done: a pull request opened or merged,
+  an action after a merge (a console setting, a migration), the ticket to update;
 - a question opens, or gets its answer;
-- a decision is made or reversed;
-- the next step changes.
+- a decision is made or reversed.
 
 Each update rewrites the header's date. Keep the file under about 40 lines: collapse
 finished lots to one line, and drop answered questions once their decision is recorded.
+Keep a done step until the whole sequence is done, so the order stays readable; if the
+file grows too long, collapse a run of done steps into one ✅ line.
 Write in the conversation's language.
 
 ## After a compaction or a resume
 
 No mechanism re-reads the notebook for you. When the conversation starts with a summary
 of earlier context, or a session is resumed, read this session's notebook fresh from disk
-before continuing the work. For lot status, open questions, and the next step, trust it
-over the summary where they differ.
+before continuing the work, and trust it over the summary where they differ.
 
 If the path is lost, list the `*.md` files in `plans/session-notes/`, skipping any file git
 tracks: it came
