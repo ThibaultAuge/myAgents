@@ -104,8 +104,10 @@ events.
 - **Right after Plan mode is exited**, copy that section into the notebook, then remove it
   from the plan, so lot subagents reading the plan never see session state.
 
-## Showing it
+## Commands
 
-The user types `/progress` to see where the work stands. Do not restate the notebook in
+The user types `/progress` to see where the work stands, and `/notes` to create the
+notebook, record or check off an item, or bring it up to date; `/notes` follows this rule.
+Do not restate the notebook in
 ordinary replies; this never shortens what another rule requires a reply to contain, such
 as the outstanding findings at the human validation checkpoint or the final summary.
