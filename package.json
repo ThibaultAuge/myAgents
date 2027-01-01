@@ -1,0 +1,12 @@
+{
+  "name": "loadout",
+  "private": true,
+  "type": "module",
+  "description": "Deploys reusable agents, skills, and rules to AI coding tools, per project.",
+  "engines": { "node": ">=22" },
+  "bin": { "loadout": "bin/loadout.mjs" },
+  "scripts": {
+    "check": "node bin/loadout.mjs check",
+    "test": "node --test"
+  }
+}

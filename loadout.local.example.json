@@ -1,0 +1,22 @@
+{
+  "global": {
+    "tools": ["claude"],
+    "use": [
+      "instructions:claude",
+      "bundle:profile",
+      "bundle:pipeline",
+      "agent:gatsby",
+      "agent:timmy",
+      "agent:phoenix-wright"
+    ]
+  },
+  "everywhere": [],
+  "projects": {
+    "example": {
+      "path": "C:/path/to/example",
+      "repo": "github.com/owner/example",
+      "tools": ["claude"],
+      "local": ["bundle:pipeline"]
+    }
+  }
+}
