@@ -131,7 +131,7 @@ Rules are Markdown files that the main session follows. They do not run as separ
 |---|---|
 | `CLAUDE.md` | Top-level workflow. Imports `~/.claude/user-knowledge.md`. |
 | `rules/planning.md` | Plan mode. Clarifies requirements, runs independent discovery in parallel with the questions, consults specialists, writes the plan to `plans/` with a Work Breakdown, has `grumpy` challenge the plan before approval, and stops at human approval. |
-| `rules/implementation.md` | Executes an approved plan. Delegates the lots the plan marks delegable, classifies changes, runs the quality gates in three waves, and writes the final summary. |
+| `rules/implementation.md` | Executes an approved plan. Delegates the lots the plan marks delegable, classifies changes, runs the review, then stops at a human validation checkpoint before the finishing quality gates. It writes the final summary. |
 | `rules/quality-agents.md` | Routes changed files to subagents and defines the shared severity vocabulary. |
 | `rules/user-knowledge.md` | Rules for the user knowledge profile. |
 | `rules/session-notes.md` | Session notebook. On long topics, keeps a short status file per session in `plans/session-notes/`: lots, delivery steps (pull request merge order, actions after a merge), open questions, and decisions, each item marked ✅ done, 🔄 in progress, ⬜ to do, or ⛔ blocked. The folder ignores itself, so the file is never committed. Claude re-reads it after a compaction or a resume. |
@@ -203,15 +203,19 @@ A skill loads instructions into the current session and runs inline, rather than
 
 `rules/implementation.md` works in two stages. The first stage applies the plan's Work Breakdown. Every new plan has one. A plan that reads "Single lot — main session" runs sequentially, and so does a plan written before the Work Breakdown existed. Otherwise the main session implements the contract first. It commits the contract only when a lot runs in its own worktree, because lots in the same checkout see uncommitted files. Then it launches every delegable lot in one message, as a `general-purpose` subagent. The main session implements the other lots itself. When they finish, it reads each lot diff, checks it against the contract, and runs the full suite.
 
-The second stage runs the quality gates once, on the integrated result. Each gate keeps its own trigger condition, and the gates run in three waves. A wave starts only when the previous one came back clean:
+The second stage runs the quality gates once, on the integrated result. Each gate keeps its own trigger condition. The gates run in three waves, with a human validation checkpoint between the review and the finishing audits. A wave starts only when the previous one came back clean:
 
 - **Wave 1:** `dexter` writes the tests. The main session runs the suite, because `dexter` cannot run commands.
-- **Wave 2:** `hermione`, `gatsby`, `timmy`, `neo`, and `phoenix-wright` run in parallel, each when its trigger applies. They read and report, and they do not edit. The main session waits for every report, then fixes all blocking findings. A blocking `phoenix-wright` finding goes to you first: you choose to fix it, waive it, or supply the missing business fact.
+- **Wave 2a:** `hermione` reviews the code, alone. The main session fixes every blocking finding and re-runs the affected checks.
+- **Human validation:** the session offers to start a local server, or shows the diff when nothing is runnable. It lists what to check and the open review findings, then asks whether the result is the one you expected. Wave 2b and Wave 3 wait for your approval. If you request changes, the session implements them, re-runs Wave 1 and Wave 2a, and stops at this checkpoint again. You can ask the session to skip the checkpoint.
+- **Wave 2b:** `gatsby`, `timmy`, `neo`, and `phoenix-wright` run in parallel after your approval, each when its trigger applies. They read and report, and they do not edit. The main session waits for every report, then fixes all blocking findings. A blocking `phoenix-wright` finding goes to you first: you choose to fix it, waive it, or supply the missing business fact.
 - **Wave 3:** `hancock`, `curator`, and `otis` edit files, one at a time, in that order. `hancock` asks for confirmation before it deletes anything.
+
+The checkpoint keeps the SEO, accessibility, security, and legal audits and the documentation updates off a result you may still change.
 
 Legal documents shown to users, such as the terms of use, the privacy policy, and the legal notices, change only with wording you approve in chat.
 
-The main session records the reason for every skipped gate in the final summary, including gates you opted the project out of. The diagram shows the waves for one change.
+The main session records the reason for every skipped gate in the final summary, including gates you opted the project out of. The final summary also has a Human validation row. It records your approval, any changes you requested, and whether you skipped the checkpoint. The diagram shows the waves for one change.
 
 ```mermaid
 flowchart TD
@@ -219,32 +223,42 @@ flowchart TD
     B --> D[dexter writes tests]
     D --> S[Main session runs suite]
     S --> R[hermione review]
-    S --> G[gatsby SEO]
-    S --> T[timmy accessibility]
-    S --> N[neo security]
-    S --> P["phoenix-wright legal"]
-    R --> J{All Wave 2 reports in}
-    G --> J
+    R --> RJ{Blocking finding}
+    RJ -- Yes --> U{Unfixable, incompatible, or repeated after 2 attempts}
+    U -- Yes --> PB[PIPELINE BLOCKED]
+    U -- No --> X[Fix every blocking finding]
+    X --> RT[Run suite, dexter first if behaviour changed]
+    RT --> RW[Re-run hermione]
+    RW --> RJ
+    RJ -- No --> V{Human approves result}
+    V -- Changes requested --> C[Implement requested change]
+    C --> B
+    V -- Approved --> FW[Wave 2b starts]
+    FW --> G[gatsby SEO]
+    FW --> T[timmy accessibility]
+    FW --> N[neo security]
+    FW --> P["phoenix-wright legal"]
+    G --> J{All Wave 2b reports in}
     T --> J
     N --> J
     P --> J
     J -- Legal blocking finding --> AskU["Ask user to fix, waive, or supply fact"]
     AskU -- Waived --> H
-    AskU -- Fix or supplied fact --> X
-    J -- Blocking finding --> U{Unfixable, incompatible, or repeated after 2 attempts}
-    U -- Yes --> PB[PIPELINE BLOCKED]
-    U -- No --> X[Fix every blocking finding]
-    X --> RT[Run suite, dexter first if behaviour changed]
-    RT --> RW[Re-run affected Wave 2 audits]
-    RW --> J
+    AskU -- Fix or supplied fact --> X2[Fix every blocking finding]
+    J -- Blocking finding --> U2{Unfixable, incompatible, or repeated after 2 attempts}
+    U2 -- Yes --> PB
+    U2 -- No --> X2
+    X2 --> RT2[Run suite, dexter first if behaviour changed]
+    RT2 --> RW2[Re-run affected Wave 2b audits]
+    RW2 --> J
     J -- No blocking finding --> H[hancock cleanup]
-    H --> C[curator AI context]
-    C --> O[otis documentation]
+    H --> CU[curator AI context]
+    CU --> O[otis documentation]
     O --> F[Final summary]
 ```
-*Figure: the test wave runs first, the audit wave runs in parallel, and the editing agents run one at a time.*
+*Figure: the test wave and review run first, then the human checkpoint. After approval, the finishing audits run in parallel and the editing agents run one at a time.*
 
-If an agent edits source, tests, configuration, dependencies, generated UI, permissions, or agent behavior, those edits count as a new change. The main session re-runs the affected gates from the earliest affected wave, and it finishes that revalidation before the next Wave 3 agent starts. Edits that `curator` makes to agent or rule files re-run only the review by `hermione`, not the tests. Edits that only change human-facing Markdown do not trigger a new run.
+If an agent edits source, tests, configuration, dependencies, generated UI, permissions, agent behavior, or a legal document, those edits count as a new change. The main session re-runs the affected gates from the earliest affected wave, which includes the review by `hermione` and the Wave 2b audits that the change touches. It finishes that revalidation before the next Wave 3 agent starts. A change you ask for after approval goes back to the checkpoint. Edits that `curator` makes to agent or rule files re-run only the review by `hermione`, not the tests. Edits that only change human-facing Markdown do not trigger a new run.
 
 ### Per-project opt-outs
 
