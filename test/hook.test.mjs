@@ -13,13 +13,15 @@ common=$(git rev-parse --git-common-dir) || exit 0
 [ "$(git rev-parse --git-dir)" = "$common" ] && exit 0
 for list in "$common"/loadout/*.files; do
   [ -f "$list" ] || continue
-  {
-    IFS= read -r from
-    while IFS= read -r file; do
-      if [ -e "$file" ] || [ ! -f "$from/$file" ]; then continue; fi
-      mkdir -p "$(dirname "$file")" && cp "$from/$file" "$file"
-    done
-  } < "$list"
+  from="\${list%.files}.snapshot"
+  while IFS= read -r file; do
+    if [ -e "$file" ] || [ ! -f "$from/$file" ]; then continue; fi
+    # A branch may hold links: never write through one.
+    step=$file
+    while [ "$step" != . ] && [ ! -L "$step" ]; do step=$(dirname "$step"); done
+    [ "$step" = . ] || continue
+    mkdir -p "$(dirname "$file")" && cp "$from/$file" "$file"
+  done < "$list"
 done
 exit 0
 `;

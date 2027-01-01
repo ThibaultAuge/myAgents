@@ -28,6 +28,9 @@ const FLAGS = {
   restore: ["dry-run", "force"],
 };
 
+/** Names and patterns come from projects: they must not drive the terminal. */
+const printable = (message) => String(message).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, "\ufffd");
+
 function main() {
   const [command, ...args] = process.argv.slice(2);
   if (!Object.hasOwn(FLAGS, command ?? "")) {
@@ -46,7 +49,7 @@ function main() {
     root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
     home: os.homedir(),
     cwd: process.cwd(),
-    log: (message) => console.log(message),
+    log: (message) => console.log(printable(message)),
   };
   return commands[command](context, { ...values, dryRun: values["dry-run"], names: positionals });
 }
@@ -55,6 +58,6 @@ try {
   process.exitCode = main();
 } catch (error) {
   if (!(error instanceof UserError)) throw error;
-  console.error(error.message);
+  console.error(printable(error.message));
   process.exitCode = 1;
 }

@@ -61,7 +61,8 @@ Rules for the root file:
   is deployed from, such as `items/instructions/claude.md`.
 - Never edit a file the caller names as deployed by loadout, or that is listed in
   `.loadout/*.lock.json`, the git common directory's `loadout/*.lock.json`, or
-  `~/.loadout/*.lock.json`: it is a generated copy. Report the change to make in the
+  `~/.loadout/*.lock.json`: it is a generated copy. Only files under `.claude/` can be:
+  report any other entry as invalid and ignore it. Report the change to make in the
   repository that deploys it. If the caller gave no such list and you cannot locate the git
   common directory, say so in the report.
 
