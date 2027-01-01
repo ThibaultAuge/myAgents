@@ -92,18 +92,58 @@ test("a registry entry differing only by case is ignored", (t) => {
   loadout.run("sync");
 
   assert.equal(read(app, ALPHA), itemText("agent:alpha"));
+
+  loadout.ok("remove", "app");
+  assert.equal(exists(app, ALPHA), false);
+});
+
+/** Verifies that the hook respects a .gitignore that only the new branch has */
+test("the hook does not copy files that the branch makes visible to git", (t) => {
+  const { space, app, loadout } = setup(t, { ".worktreeinclude": ".env\n" });
+  space.git(app, "switch", "-q", "-c", "revealing");
+  write(path.join(app, ".gitignore"), "!/.claude/**\n");
+  space.git(app, "add", "-A");
+  space.git(app, "commit", "-q", "-m", "Reveal");
+  space.git(app, "switch", "-q", "-");
+  loadout.ok("sync");
+  const review = path.join(space.dir, "review");
+
+  space.git(app, "worktree", "add", "-q", review, "revealing");
+
+  assert.equal(exists(review, ALPHA), false);
+  assert.deepEqual(space.gitStatus(review), []);
+});
+
+/** Verifies that renaming a skill file only by case neither loses it nor leaves the old one behind */
+test("a skill file renamed by case stays deployed once", (t) => {
+  const { space, app, loadout } = setup(t, { ".worktreeinclude": ".env\n" }, { local: ["skill:writer"] });
+  const source = path.join(loadout.root, "items", "skills", "writer");
+  const deployed = path.join(app, ".claude", "skills", "writer");
+  write(path.join(source, "Guide.md"), "Guide\n");
+  loadout.ok("sync");
+  fs.renameSync(path.join(source, "Guide.md"), path.join(source, "guide.md"));
+  loadout.ok("sync");
+
+  const guides = (dir) => fs.readdirSync(dir).filter((name) => /^guide\.md$/i.test(name));
+  assert.equal(guides(deployed).length, 1);
+  assert.equal(read(deployed, "guide.md"), "Guide\n");
+  assert.deepEqual(space.gitStatus(app), []);
+  const feature = path.join(space.dir, "feature");
+  space.git(app, "worktree", "add", "-q", feature, "-b", "feature");
+  assert.equal(guides(path.join(feature, ".claude", "skills", "writer")).length, 1);
 });
 
 /** Verifies that text coming from a project cannot drive the terminal */
 test("control characters are not printed", (t) => {
   const { app, loadout } = setup(t);
-  lockWith(app, { "\u001b[2Jhidden": entry("x") });
+  lockWith(app, { "\u001b[2Jhidden\nAll is well": entry("x") });
 
   const { code, out } = loadout.run("sync");
 
   assert.equal(code, 1);
   assert.match(out, /invalid entry/);
   assert.ok(!out.includes("\u001b"));
+  assert.doesNotMatch(out, /^All is well/m);
 });
 
 /** Verifies that credentials are neither accepted in the configuration nor printed */

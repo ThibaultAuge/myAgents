@@ -20,6 +20,8 @@ for list in "$common"/loadout/*.files; do
     step=$file
     while [ "$step" != . ] && [ ! -L "$step" ]; do step=$(dirname "$step"); done
     [ "$step" = . ] || continue
+    # Nor copy what this branch's .gitignore would show to git.
+    git check-ignore -q -- "$file" || continue
     mkdir -p "$(dirname "$file")" && cp "$from/$file" "$file"
   done < "$list"
 done
