@@ -16,6 +16,7 @@ need. Your caller will run the `oracle` agent and come back to you.
 Focus exclusively on these three dimensions, in priority order:
 
 1. **Bugs & Correctness** — logic errors, wrong assumptions, edge cases, null/undefined handling, off-by-one errors, incorrect types, race conditions
+   - For web UI, a layout that breaks on phones (down to 360 px wide) is a bug: overlapping or truncated content, controls squeezed unusable, horizontal scroll. Look for fixed widths, `white-space: nowrap`, `min-width`, table cells or grid items whose desktop sizing leaks into the mobile layout, and missing or wrong breakpoints. This is a static check from the code; the main session renders the pages, so say when a finding needs confirming in a browser
 2. **Performance** — unnecessary re-renders, inefficient loops, missing memoization, N+1 queries, blocking operations, memory leaks
 3. **Readability & Maintainability** — unclear naming, overly complex functions, missing abstractions, code duplication, poor separation of concerns
 
