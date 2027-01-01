@@ -71,6 +71,17 @@ Before running any quality gate, classify what actually changed:
 
 When unsure, choose the safer relevant checks and explain why.
 
+## Phone-width check
+
+A website must work on phones, small ones included. When the change is Web UI, render
+every touched page yourself right after implementation, before Wave 1, at phone widths
+(at least 360 px and 393 px) and at the project's desktop width, with the browser tool the
+project uses (Playwright, or the session's browser pane). Check that no content overlaps
+or is truncated, that no control is squeezed unusable, and that there is no horizontal
+scroll. Fix what fails before Wave 1, so the tests and the review see the final code; a
+fix made later is a new delta, as under Human validation checkpoint step 4. With no
+browser tool available, say so at the checkpoint and ask the human to check those widths.
+
 ## Pipeline order
 
 Run only the applicable gates, grouped in three waves. Waves run in order, and a wave
@@ -145,6 +156,8 @@ behavior below):
    the session's preview tooling where it has one, never as a blocking command, then
    give the URL or command to try. If nothing is runnable (rules, docs, a library without
    a demo), or the user declines, point to the diff and summarise the behavior instead.
+   For a Web UI change, also show the phone-width screenshots from the Phone-width check
+   below and list the widths checked among the things worth checking.
 2. **Stop and ask.** With the result in view, list the few things worth checking and the
    outstanding 🟡 and 🔵 findings from Wave 2a, then end the turn with one question: is
    the result the expected one? Do not start Wave 2b, Wave 3, or the final summary in the
