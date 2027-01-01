@@ -1,7 +1,7 @@
 {
   "version": 1,
   "items": {
-    "instructions:claude": { "targets": ["claude"], "scope": "global", "requires": [], "optional": ["rule:user-knowledge"] },
+    "instructions:global": { "targets": ["claude"], "scope": "global", "requires": [], "optional": ["rule:user-knowledge"] },
 
     "rule:planning": {
       "targets": ["claude"],

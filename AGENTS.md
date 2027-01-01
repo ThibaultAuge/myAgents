@@ -1,32 +1,31 @@
 # Repository Instructions
 
 ## Scope
-- Agent definitions and Claude Code skills only: no app code, package manifest, CI, or test runner. Agent and skill files are Markdown with YAML frontmatter followed by the prompt.
-- `OpenCode/` is the original, still-functional OpenCode set, frozen as reference. `ClaudeCode/` is the active Claude Code configuration, staged here and copied to `~/.claude/`.
+- Reusable Claude Code agents, rules, and skills (the "items"), plus `loadout`, the Node command that deploys them to `~/.claude/` and to projects. Items are Markdown; agents and skills have YAML frontmatter followed by the prompt.
 
 ## Layout
-- `OpenCode/agents/` — the OpenCode set (`docs/ai/opencode-conversion.md`).
-- `ClaudeCode/agents/` — Claude Code subagents (`docs/ai/agent-files.md`).
-- `ClaudeCode/rules/` — always-loaded rules: the pipeline (`docs/ai/agent-files.md`), the user knowledge profile (`docs/ai/user-knowledge-profile.md`), and the session notebook (`docs/ai/session-notes.md`).
-- `ClaudeCode/context/` — on-demand companions to the rules, copied to `~/.claude/context/`; tiering per `ClaudeCode/agents/curator.md` (Context tiers).
-- `ClaudeCode/skills/` — Claude Code skills (`docs/ai/skill-tool-grants.md`).
-- `ClaudeCode/templates/` — files copied once to `~/.claude/` and never overwritten afterwards.
-- `ClaudeCode/CLAUDE.md` — staged copy of `~/.claude/CLAUDE.md`: workflow instructions plus the profile import. Not a repo-local readme.
+- `items/agents/` — subagents (`docs/ai/agent-files.md`).
+- `items/rules/` — always-loaded rules: the pipeline (`docs/ai/agent-files.md`), the user knowledge profile (`docs/ai/user-knowledge-profile.md`), and the session notebook (`docs/ai/session-notes.md`).
+- `items/context/` — on-demand companions to the rules; tiering per `items/agents/curator.md` (Context tiers).
+- `items/skills/` — skills (`docs/ai/skill-tool-grants.md`).
+- `items/templates/` — files created once in `~/.claude/`, never overwritten.
+- `items/instructions/global.md` — source of `~/.claude/CLAUDE.md`. Not a repo-local readme.
+- `items/catalog.json`, `loadout.config.json`, `bin/`, `lib/`, `test/` — catalog, configuration, and engine (`docs/ai/loadout-engine.md`).
 - `docs/ai/` — on-demand AI context (index below). `docs/` otherwise holds repository imagery, including `overview.png` linked from `README.md`.
-- `plans/` — generated plans, `plan-<feature>-<date>.md`, written per `ClaudeCode/rules/planning.md`; `plans/session-notes/` per `docs/ai/session-notes.md`.
-- `project-template/`, `runtime/` — empty scaffolding.
+- `plans/` — git-ignored: plans written per `items/rules/planning.md`, and `plans/session-notes/` per `docs/ai/session-notes.md`.
 
 ## Invariants
 - Every committed artifact is written in English.
-- `curator` is the only agent that updates AI-facing current-state docs: the AI context paths in the change classification of `ClaudeCode/rules/implementation.md`, and their `ClaudeCode/` staging copies. `otis` writes human-facing docs only.
-- Each fact is documented in one place; other docs link to it (single-source rule in `ClaudeCode/agents/curator.md`).
-- The real profile `~/.claude/user-knowledge.md` and `~/.claude/agent-opt-outs.md` are personal: never commit them.
-- `ClaudeCode/agents/`, `rules/`, `context/`, `skills/`, and `CLAUDE.md` are inert until copied to `~/.claude/`; editing them here changes nothing until then. Both runtimes load agent frontmatter at startup: after changing a `model` or other frontmatter, restart the tool.
-- No repo-local automated checks exist. Verify prompt changes by reading the changed Markdown for YAML validity, broken agent references, and contradictions with related agents.
+- `curator` is the only agent that updates AI-facing current-state docs: the AI context paths in the change classification of `items/rules/implementation.md`, and their sources in `items/`. `otis` writes human-facing docs only.
+- Each fact is documented in one place; other docs link to it (single-source rule in `items/agents/curator.md`).
+- `~/.claude/user-knowledge.md`, `~/.claude/agent-opt-outs.md`, and `loadout.local.json` are personal: never commit them.
+- Edit items here, never their deployed copies. An edit has no effect until `loadout sync`; after a frontmatter change, also restart Claude Code.
+- After changing items, configuration, or the engine, run `npm run check` and `npm test`. They do not judge prompts: also read the changed Markdown for broken references and contradictions with related items.
 
 ## AI context index
-- `docs/ai/agent-files.md` — Use when creating or editing an agent in `ClaudeCode/agents/`, or changing the pipeline rules or `ClaudeCode/context/` files that call agents or skills.
-- `docs/ai/skill-tool-grants.md` — Use when creating or editing a skill in `ClaudeCode/skills/`, especially its `allowed-tools` frontmatter.
+- `docs/ai/loadout-engine.md` — Use when adding, renaming, or removing an item or its `items/catalog.json` entry, changing the loadout configuration, or editing the engine in `bin/`, `lib/`, or `test/`.
+- `docs/ai/agent-files.md` — Use when creating or editing an agent in `items/agents/`, or changing the pipeline rules or `items/context/` files that call agents or skills.
+- `docs/ai/skill-tool-grants.md` — Use when creating or editing a skill in `items/skills/`, especially its `allowed-tools` frontmatter.
 - `docs/ai/user-knowledge-profile.md` — Use when editing the user knowledge rule, its profile template, or the `/knowledge` skill.
 - `docs/ai/session-notes.md` — Use when editing the session notebook rule, its template, or the `/progress` or `/notes` skill.
 - `docs/ai/opencode-conversion.md` — Use when porting, comparing, or referencing an OpenCode agent or orchestrator against its Claude Code counterpart.

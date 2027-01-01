@@ -134,7 +134,7 @@ describe("global resolution", () => {
   /** Verifies that global items land in the home folder's tree with the home root */
   test("renders every item type at its destination", () => {
     const items = {
-      "instructions:claude": { scope: "global", text: "{{root}}/rules" },
+      "instructions:global": { scope: "global", text: "{{root}}/rules" },
       "template:profile": { scope: "global" },
       "skill:writer": {},
     };
@@ -146,9 +146,9 @@ describe("global resolution", () => {
 
   /** Verifies that two items landing on one file are refused, even when only the case differs */
   test("refuses two items that deploy the same path", () => {
-    const items = { "instructions:claude": { scope: "global" }, "template:claude": { scope: "global" } };
+    const items = { "instructions:global": { scope: "global" }, "template:claude": { scope: "global" } };
     const { errors } = resolveFor(items, ...Object.keys(items));
-    assert.match(errors.join(), /instructions:claude and template:claude both deploy \.claude\/claude\.md/);
+    assert.match(errors.join(), /instructions:global and template:claude both deploy \.claude\/claude\.md/);
   });
 
   /** Verifies that an item for another tool is skipped with a note */

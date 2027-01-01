@@ -2,7 +2,7 @@
   "global": {
     "tools": ["claude"],
     "use": [
-      "instructions:claude",
+      "instructions:global",
       "bundle:profile",
       "bundle:pipeline",
       "agent:gatsby",

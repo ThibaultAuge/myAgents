@@ -58,7 +58,7 @@ Rules for the root file:
   stop. Otherwise merge any content of `CLAUDE.md` into `AGENTS.md`, then reduce
   `CLAUDE.md` to the single line `@AGENTS.md`. Claude Code reads `AGENTS.md` natively only
   when no `CLAUDE.md` exists. Never apply this to `~/.claude/CLAUDE.md` or to the source it
-  is deployed from, such as `items/instructions/claude.md`.
+  is deployed from, such as `items/instructions/global.md`.
 - Never edit a file the caller names as deployed by loadout, or that is listed in
   `.loadout/*.lock.json`, the git common directory's `loadout/*.lock.json`, or
   `~/.loadout/*.lock.json`: it is a generated copy. Only files under `.claude/` can be:
