@@ -18,8 +18,9 @@ Before asking anything, assess the request and separate:
 Check the user knowledge profile for the domains involved and pitch questions and
 explanations to match, probing when the probe conditions in `user-knowledge.md` are met.
 
-An agent the user opted this project out of is not consulted at any planning phase; see Project
-opt-outs in `quality-agents.md`.
+An agent the user opted this project out of, or a missing `phoenix-wright`, `timmy`, or
+`gatsby`, is not consulted at any planning phase. Any other missing agent stops the work. See
+Project opt-outs in `quality-agents.md`.
 
 ## Phase 1b — Parallel discovery
 
@@ -146,7 +147,7 @@ Handle the rest of the report too:
   replaced approach moves to Alternatives Considered.
 - **A referral to `neo` or `phoenix-wright`** — consult that agent under the Phase 3
   table, after reading `{{root}}/context/agent-opt-outs.md` fresh. If the project opted
-  out of it, record the referral as rejected for that reason.
+  out of it, or `phoenix-wright` is not installed, record the referral as rejected for that reason.
 - **A need for external documentation** — check it with `oracle` and judge the objection
   against its brief yourself; this does not call `grumpy` again.
 - **A `RETHINK` verdict** — tell the user when you present the plan.

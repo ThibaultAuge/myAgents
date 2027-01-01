@@ -22,8 +22,9 @@ probe mechanics and the profile template.
 
 ## Template
 
-Create a missing profile from exactly this text. `ClaudeCode/templates/user-knowledge.md`
-must match it character for character, so if you change one, change the other.
+Create a missing profile from exactly this text. `items/templates/user-knowledge.md`
+in the loadout repository must match it character for character, so if you change one, change
+the other.
 
 ```markdown
 <!--

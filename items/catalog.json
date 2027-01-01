@@ -27,7 +27,7 @@
       "requires": [
         "rule:implementation", "context:agent-opt-outs",
         "agent:curator", "agent:dexter", "agent:hancock", "agent:hermione", "agent:neo", "agent:otis", "agent:turing",
-        "skill:pr-review"
+        "skill:pr-review", "skill:parallel"
       ],
       "optional": ["agent:gatsby", "agent:timmy", "agent:phoenix-wright", "agent:grumpy"]
     },

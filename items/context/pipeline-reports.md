@@ -44,7 +44,9 @@ exact report formats.
   of components or functions added or replaced
 - **`curator`** — the modified files, a summary of behavior changes, any reuse
   guidance future agents must know, and the root context file size before and after the
-  change, measured by the main session (`wc -c`)
+  change, measured by the main session (`wc -c`). Name the files among them that a loadout
+  registry lists, resolved by the main session (Files deployed by loadout in
+  `implementation.md`)
 - **`otis`** — a summary of what changed and which human-facing doc types are
   affected (README / API reference / user guide)
 
@@ -87,11 +89,12 @@ Brief description of what was implemented.
 |---|---|---|
 | Tests | ✅ / ⏭ / ⚠️ / 🚫 | |
 | Review | ✅ / ⏭ / ⚠️ / 🚫 | |
+| Phone widths | ✅ / ⏭ / ⚠️ | (widths checked; ⏭ = no Web UI change; ⚠️ = no browser tool, left to the human) |
 | Human validation | ✅ / ⏭ | (✅ = approved, with rounds of requested changes if any, and any post-approval change to visible behavior; ⏭ = skipped at the user's request) |
-| SEO | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, or opted out by user: reason (key)) |
-| Accessibility | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, or opted out by user: reason (key)) |
+| SEO | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, agent not installed, or opted out by user: reason (key)) |
+| Accessibility | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no web files, agent not installed, or opted out by user: reason (key)) |
 | Security | ✅ / ⏭ / ⚠️ / 🚫 | |
-| Legal | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no personal data, or opted out by user: reason (key)) |
+| Legal | ✅ / ⏭ / ⚠️ / 🚫 | (⏭ = skipped, no personal data, agent not installed, or opted out by user: reason (key)) |
 | Cleanup | ✅ / ⏭ / ⚠️ / 🚫 | |
 | AI Context | ✅ / ⏭ / ⚠️ / 🚫 | |
 | Documentation | ✅ / ⏭ / ⚠️ / 🚫 | |

@@ -5,8 +5,7 @@
       "rule:planning",
       "rule:implementation",
       "rule:quality-agents",
-      "rule:session-notes",
-      "skill:parallel"
+      "rule:session-notes"
     ],
     "profile": ["rule:user-knowledge"]
   },

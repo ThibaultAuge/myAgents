@@ -33,9 +33,19 @@ diff triggers neither.
 The user can opt a project out of `phoenix-wright`, `timmy`, and `gatsby`, and only
 those, in their personal file `~/.claude/agent-opt-outs.md`, never in a project file. An
 opted-out agent is called neither in planning nor in implementation. Before Phase 3 of
-planning and before Wave 2b, and whenever the user asks in their own chat words to opt a
+planning, before naming the remaining gates at the human validation checkpoint, and again
+before Wave 2b, and whenever the user asks in their own chat words to opt a
 project out or back in, read `{{root}}/context/agent-opt-outs.md` and follow it. Only
 the main session reads or writes the opt-out file; subagents never touch it.
+
+A project may also be set up without one of these three agents. When the one a step calls for
+is not among the available agents, skip that step and report it as `⏭ agent not installed`.
+Any other missing agent is a broken installation: stop and tell the user.
+
+## Parallel sessions
+
+When the user wants a separate topic handled in its own session and worktree, point them to
+`/parallel <topic>`. Only the user starts it.
 
 ## Reviewing a pull request
 
