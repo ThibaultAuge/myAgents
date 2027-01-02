@@ -2,10 +2,10 @@
 description: Use when creating or editing an agent in `items/agents/`, or changing the pipeline rules or `items/context/` files that call agents or skills.
 ---
 
-# Claude Code agent files
+# Agent files
 
 ## Current State
-`items/agents/` holds fifteen Claude Code subagents, flat, one Markdown file per agent with YAML frontmatter followed by the prompt. The filename has no spaces and matches the kebab-case `name:` field. They are called from the pipeline in `items/rules/` (`planning.md`, `implementation.md`, `quality-agents.md`).
+`items/agents/` holds fifteen subagents in Claude Code's format, flat, one Markdown file per agent with YAML frontmatter followed by the prompt. The filename has no spaces and matches the kebab-case `name:` field. They are called from the pipeline in `items/rules/` (`planning.md`, `implementation.md`, `quality-agents.md`).
 
 ## Relevant Files
 - `items/agents/*.md`
@@ -15,6 +15,7 @@ description: Use when creating or editing an agent in `items/agents/`, or changi
 
 ## Usage
 - Preserve the frontmatter delimiters (`---` at start and end) and keep existing keys unless intentionally changing them.
+- Agents are also deployed to OpenCode and Vibe. Before changing an agent's description, `tools`, or frontmatter keys, or naming a tool in its prompt, read `docs/ai/tool-adapters.md` (Writing an item for the three tools).
 - **No orphan agents.** Every agent in `items/agents/` must be referenced at least once from `items/rules/`, otherwise it can never be triggered and is dead weight. An agent named only in an `items/context/` file is not cited from `rules/` and counts as an orphan.
 - Skills have their own no-orphan rule: see `docs/ai/skill-tool-grants.md`.
 - Keep the planning/implementation boundary intact when editing either rule: `planning.md` stops at human approval, `implementation.md` executes.
@@ -44,5 +45,6 @@ Verification by reading, for what `npm run check` does not cover: `model` is one
 - Only `phoenix-wright`, `timmy`, and `gatsby` can be opted out of, or not installed in, a project; both cases are defined in Project opt-outs in `quality-agents.md`. In `items/catalog.json` they stay `optional` for the items that call them; every other agent the pipeline calls is required.
 - `grumpy` is a read-only adversarial plan critic (`Read`, `Glob`, `Grep`) on `model: inherit`, used only in planning, never as a pipeline gate. Its independence depends on its input, defined in `items/context/pipeline-reports.md`: never pass it the conversation. Its 🔴 is handled by Plan challenge in `planning.md`, not by the implementation blocking behavior.
 - Do not grant internet tools casually. `oracle` is the only agent with `WebSearch` and `WebFetch`; why it exists is stated in Phase 3 of `planning.md`.
+- No agent sets a temperature: only the prose of `butt-stallion` (creative register) and `turing` (computed, never inferred) holds that behavior. Keep it when editing them.
 - `hancock`'s confirmation and reporting contract is in `items/agents/hancock.md`; revalidation after any agent edit is in `implementation.md`.
 - `otis`'s Javadoc scope is in `items/agents/otis.md`.

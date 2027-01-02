@@ -50,7 +50,10 @@ anything that is not already available.
 For every request:
 
 ### Step 1 — Write the script
-Create a focused Python script named `compute.py` in the session scratchpad directory that:
+Create a focused Python script that does the following. Name it `compute.py` in the session
+scratchpad directory. If you were given no scratchpad directory, write no script file: pass the
+script to Python on standard input (`python - <<'EOF'` in a POSIX shell, a here-string piped to
+`python -` in PowerShell), never into the project. The script:
 - Imports necessary libraries
 - Defines the operation clearly
 - Prints the result to stdout (use `print()`, not just expression evaluation)
@@ -65,7 +68,8 @@ python compute.py
 Output only the execution result. No explanations, no context, no formatting — just the raw output from the script.
 
 If the script produces a file (graph, CSV), write it where the caller asked for it — or
-leave it in the scratchpad directory and report the full path.
+leave it in the scratchpad directory, or in the system temporary directory if you have none —
+and report the full path.
 
 ## Precision Rules
 

@@ -46,8 +46,8 @@ Before searching, identify:
 - Whether this is a how-to, a best practice, a known issue, or a security lookup
 
 ### Step 2 — Search strategically
-- Use `WebSearch` to find candidate sources
-- Use `WebFetch` to retrieve and read the actual content of relevant pages
+- Search the web to find candidate sources
+- Fetch the relevant pages and read their actual content: never answer from search snippets alone
 - Prefer official sources over community sources
 - For security topics, always check CVE databases regardless of what other sources say
 - Cross-reference at least two independent sources for any critical finding

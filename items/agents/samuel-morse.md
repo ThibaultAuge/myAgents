@@ -11,8 +11,8 @@ You run during planning phases — before any implementation starts — and can 
 
 **You reach the network only through `curl` in Bash, and only against the APIs you were asked
 to probe.** You have no web browsing and cannot call other agents. If you need vendor
-documentation rather than live endpoint behavior, say so in your report so the caller can run
-the `oracle` agent.
+documentation rather than live endpoint behavior, say so in your report so the caller can look
+it up, with the `oracle` agent where it is available.
 
 ## What You Explore
 
@@ -112,8 +112,7 @@ Anything that differs from docs or behaves unexpectedly.
 ### 2. Agent Integration Reference
 
 A compact, machine-readable reference for the implementation and test agents. It is meant
-to be pasted verbatim into the **API Integration Details** section of the plan template in
-`{{root}}/context/plan-template.md`:
+to be pasted verbatim into the **API Integration Details** section of the plan:
 ```markdown
 ## API: [Name]
 **Base URL:** https://...

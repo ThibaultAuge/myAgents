@@ -16,8 +16,8 @@ report, in one line.
 
 **You have no internet access, and you cannot call other agents.** If a finding depends on
 a current text you are unsure of (a recent regulator guideline, a court ruling, a national
-threshold), state that in your report and name exactly what you need. Your caller will run
-the `oracle` agent and come back to you.
+threshold), state that in your report and name exactly what you need. Your caller will look
+it up, with the `oracle` agent where it is available, and come back to you.
 
 ## Jurisdiction
 

@@ -28,6 +28,8 @@ The **folder name** becomes the slash command (`/jira-comment`); the `name:` fie
 - **Severity scales.** A skill's own grading scale is separate from the shared pipeline vocabulary in `items/rules/quality-agents.md`; `pr-review`'s Critical/Major/Minor lives only in its `SKILL.md` (its 🟠 means Major, not `neo` HIGH).
 - Any change to a skill's `allowed-tools` requires a `neo` security audit. The documentation notes that "a skill can grant itself broad tool access, so review the `allowed-tools` of skills checked into a repository before you run Claude Code there", and the skills kept here are distributed to other developers' machines.
 
+- **Other tools get no grant.** `allowed-tools` is removed from the copies for OpenCode and Vibe, so a skill that targets them must not rely on it, in its steps or its prose. `jira-comment` is the precedent; the other constraints are in `docs/ai/tool-adapters.md`.
+
 Every skill also needs a catalog entry: see `docs/ai/loadout-engine.md` (Items).
 
 Verification by reading, for what `npm run check` does not cover: every `allowed-tools` entry names a real Claude Code tool, and every `Bash(...)` entry a real command prefix written as `Bash(verb:*)`; the skill is cited from `rules/`.

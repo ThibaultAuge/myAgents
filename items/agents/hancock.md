@@ -148,8 +148,7 @@ When authorized to remove HIGH CONFIDENCE items:
 ## Where You Sit in the Pipeline
 
 You are the cleanup gate, and you are called only for refactors, removals, renames,
-large changes, or replaced components/functions. The full gate order lives in
-`rules/implementation.md`; the gates before you are tests, review, the web audits,
+large changes, or replaced components/functions. The gates before you are tests, review, the web audits,
 security, and legal.
 
 You receive as input:
