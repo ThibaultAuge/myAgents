@@ -95,10 +95,10 @@ describe("configuration", () => {
     assertOnly(configOf(t, { projects: { app: { tools: ["claude"] } } }).errors, /"repo" is required/);
   });
 
-  /** Verifies that an unsupported, unknown, or missing tool is refused with its reason */
-  test("refuses tools that cannot be used", (t) => {
+  /** Verifies that the three tools are accepted, and an unknown or missing one refused */
+  test("accepts the known tools only", (t) => {
     const withTools = (tools) => configOf(t, { projects: { app: { ...PROJECT, tools } } }).errors;
-    assertOnly(withTools(["claude", "opencode"]), /"opencode" is not supported yet/);
+    assert.deepEqual(withTools(["claude", "opencode", "vibe"]), []);
     assertOnly(withTools(["claude", "cursor"]), /unknown tool "cursor"/);
     assertOnly(withTools([]), /at least one tool/);
   });

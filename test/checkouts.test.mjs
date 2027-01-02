@@ -80,7 +80,7 @@ test("a worktree whose .claude links to the main checkout gives a warning", (t) 
   fs.mkdirSync(path.join(app, ".claude"));
   fs.symlinkSync(path.join(app, ".claude"), path.join(feature, ".claude"), "junction");
 
-  assert.match(loadout.ok("sync"), /warning +\[feature\] uses the same folder through a link, left alone/);
+  assert.match(loadout.ok("sync"), /warning +\[feature\] \.claude is the same folder through a link, left alone/);
 
   assert.equal(read(app, ALPHA), itemText("agent:alpha"));
   assert.ok(fs.lstatSync(path.join(feature, ".claude")).isSymbolicLink());

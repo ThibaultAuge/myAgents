@@ -285,9 +285,9 @@ is defined in `{{root}}/agents/curator.md` (Context tiers).
 
 **Files deployed by loadout.** A file listed in a loadout registry (`.loadout/*.lock.json` in
 the project, `loadout/*.lock.json` in the git common directory, or `~/.loadout/*.lock.json`)
-is a generated copy. Only files under a tool folder (`.claude/`) can be: report any other
-entry as invalid and ignore it. Paths in `~/.loadout` are relative to the home directory, those in the
-other two to the project root. No one edits such a file in place, `curator` included. The
+is a generated copy. Only files under a tool folder can be (`.claude/`, `.opencode/`,
+`.config/opencode/`, `.vibe/`): report any other entry as invalid and ignore it. Paths in
+`~/.loadout` are relative to the home directory, those in the other two to the project root. No one edits such a file in place, `curator` included. The
 change belongs in the repository that deploys it, followed by a sync. Unless the approved
 plan covers that repository, do not edit it or sync: report the change to make.
 

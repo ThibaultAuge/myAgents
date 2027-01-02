@@ -105,7 +105,7 @@ describe("project resolution", () => {
     const result = resolve(items, {}, { everywhere: ["agent:other", "agent:a"] });
     assert.deepEqual(result.errors, []);
     assert.deepEqual([...result.ids], ["agent:a"]);
-    assert.match(result.infos.join(), /agent:other does not support claude, skipped/);
+    assert.match(result.infos.join(), /skipped, no support for claude: agent:other/);
   });
 
   /** Verifies that a requirement for another tool is an error even through "everywhere" */
@@ -125,6 +125,54 @@ describe("project resolution", () => {
   test("renders the root placeholder for a project", () => {
     const result = resolve({ "rule:a": { text: "{{root}}/x {{root}}/y" } }, { local: ["rule:a"] });
     assert.equal(result.local.get(".claude/rules/a.md").content.toString(), ".claude/x .claude/y");
+  });
+});
+
+describe("projects with several tools", () => {
+  const ALL = ["claude", "opencode", "vibe"];
+
+  /** Verifies that each tool gets what it supports, with one note per tool for the rest */
+  test("skips what only another tool of the project supports", () => {
+    const items = { "rule:a": {}, "rule:b": {}, "agent:c": { targets: ALL } };
+    const { errors, infos, local } = resolve(items, { tools: ALL, local: Object.keys(items) });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(infos, [
+      "skipped, no support for opencode: rule:a, rule:b",
+      "skipped, no support for vibe: rule:a, rule:b",
+    ]);
+    assert.deepEqual([...local.keys()].sort(), [
+      ".claude/agents/c.md", ".claude/rules/a.md", ".claude/rules/b.md", ".opencode/agents/c.md", ".vibe/agents/c.toml",
+    ]);
+  });
+
+  /** Verifies that a requirement missing for one tool is an error, even if selected by name */
+  test("refuses a requirement that one tool does not support", () => {
+    const items = { "rule:a": {}, "agent:c": { targets: ["claude", "opencode"], requires: ["rule:a"] } };
+    for (const local of [["agent:c"], ["rule:a", "agent:c"]]) {
+      const { errors } = resolve(items, { tools: ["claude", "opencode"], local });
+      assert.deepEqual(errors, ["project app: rule:a (required by agent:c) does not support opencode"]);
+    }
+  });
+
+  /** Verifies that a bundle gives a tool the items it supports, and is refused when there are none */
+  test("installs the part of a bundle that the tool supports", () => {
+    const items = { "agent:c": { targets: ["claude", "vibe"] }, "agent:d": {}, "rule:a": {} };
+    const config = { bundles: { mixed: ["agent:c", "agent:d"], rules: ["rule:a"] } };
+    const mixed = resolve(items, { tools: ["vibe"], local: ["bundle:mixed"] }, config);
+    assert.deepEqual(mixed.errors, []);
+    assert.deepEqual(mixed.infos, ["skipped, no support for vibe: agent:d"]);
+    assert.deepEqual([...mixed.local.keys()], [".vibe/agents/c.toml"]);
+    const { errors } = resolve(items, { tools: ["vibe"], local: ["bundle:rules"] }, config);
+    assert.deepEqual(errors, ["project app: rule:a does not support vibe"]);
+  });
+
+  /** Verifies that an item that no tool of the project supports is an error */
+  test("refuses an item that no tool of the project supports", () => {
+    const { errors } = resolve({ "agent:c": { targets: ["vibe"] } }, { tools: ["claude", "opencode"], local: ["agent:c"] });
+    assert.deepEqual(errors, [
+      "project app: agent:c does not support claude",
+      "project app: agent:c does not support opencode",
+    ]);
   });
 });
 
@@ -156,7 +204,7 @@ describe("global resolution", () => {
     const result = resolveFor({ "agent:other": { targets: ["vibe"] } }, "agent:other");
     assert.deepEqual(result.errors, []);
     assert.equal(result.files.size, 0);
-    assert.match(result.infos.join(), /agent:other does not support claude, skipped/);
+    assert.match(result.infos.join(), /skipped, no support for claude: agent:other/);
   });
 
   /** Verifies that an unknown item is an error */

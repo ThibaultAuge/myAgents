@@ -7,7 +7,21 @@
       "rule:quality-agents",
       "rule:session-notes"
     ],
-    "profile": ["rule:user-knowledge"]
+    "profile": ["rule:user-knowledge"],
+    "agents": [
+      "agent:barbapapa",
+      "agent:butt-stallion",
+      "agent:curator",
+      "agent:dexter",
+      "agent:grumpy",
+      "agent:hancock",
+      "agent:hermione",
+      "agent:neo",
+      "agent:oracle",
+      "agent:otis",
+      "agent:samuel-morse",
+      "agent:turing"
+    ]
   },
   "projects": {}
 }

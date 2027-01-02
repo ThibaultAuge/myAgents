@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { isOnlyBlocks, setBlock } from "../lib/blocks.mjs";
-import { frontmatter } from "../lib/catalog.mjs";
+import { frontmatter } from "../lib/adapters/common.mjs";
 import { normalizeRemote } from "../lib/git.mjs";
 import { UserError, hash, isSafeRelative } from "../lib/util.mjs";
 

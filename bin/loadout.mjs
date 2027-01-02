@@ -14,6 +14,7 @@ const USAGE = `Usage: node bin/loadout.mjs <command>
   status [project...] [--global]       Compare what is deployed with the sources
   sync [project...] [--global]         Deploy; everything when nothing is named
   remove <project...> | --global       Remove what was deployed
+         --global --tool <tool>        Only what was deployed for that tool
   restore [backup]                     Undo a run, or list the backups
 
 Options: --dry-run (sync, remove, restore), --force (sync, remove, restore)`;
@@ -24,7 +25,7 @@ const FLAGS = {
   link: [],
   status: ["global"],
   sync: ["global", "dry-run", "force"],
-  remove: ["global", "dry-run", "force"],
+  remove: ["global", "dry-run", "force", "tool"],
   restore: ["dry-run", "force"],
 };
 
@@ -39,7 +40,9 @@ function main() {
   }
   let parsed;
   try {
-    const options = Object.fromEntries(FLAGS[command].map((flag) => [flag, { type: "boolean", default: false }]));
+    const options = Object.fromEntries(
+      FLAGS[command].map((flag) => [flag, flag === "tool" ? { type: "string" } : { type: "boolean", default: false }]),
+    );
     parsed = parseArgs({ args, options, allowPositionals: true });
   } catch (error) {
     throw new UserError(error.message);

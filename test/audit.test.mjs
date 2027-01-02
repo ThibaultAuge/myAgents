@@ -133,6 +133,23 @@ test("a skill file renamed by case stays deployed once", (t) => {
   assert.equal(guides(path.join(feature, ".claude", "skills", "writer")).length, 1);
 });
 
+/** Verifies that a skill file renamed by case and changed at once is an update, not a conflict */
+test("a skill file renamed by case and changed is updated", (t) => {
+  const { app, loadout } = setup(t, undefined, { local: ["skill:writer"] });
+  const source = path.join(loadout.root, "items", "skills", "writer");
+  const deployed = path.join(app, ".claude", "skills", "writer");
+  write(path.join(source, "Guide.md"), "Guide\n");
+  loadout.ok("sync");
+  fs.renameSync(path.join(source, "Guide.md"), path.join(source, "guide.md"));
+  write(path.join(source, "guide.md"), "Guide, version 2\n");
+
+  loadout.ok("sync");
+
+  assert.equal(fs.readdirSync(deployed).filter((name) => /^guide\.md$/i.test(name)).length, 1);
+  assert.equal(read(deployed, "guide.md"), "Guide, version 2\n");
+  assert.match(loadout.ok("sync"), /Nothing to change/);
+});
+
 /** Verifies that text coming from a project cannot drive the terminal */
 test("control characters are not printed", (t) => {
   const { app, loadout } = setup(t);
@@ -174,4 +191,20 @@ test("links inside a skill are refused", (t) => {
 
   assert.equal(code, 1);
   assert.match(out, /notes: links are not allowed in items/);
+});
+
+/** Verifies that a cloned registry and link cannot make loadout delete another file of the project */
+test("a registered file reached through a link is not deleted", (t) => {
+  const { app, loadout } = setup(t, { "src/SKILL.md": "Mine\n" });
+  loadout.publish();
+  fs.mkdirSync(path.join(app, ".opencode", "skills"), { recursive: true });
+  fs.symlinkSync(path.join(app, "src"), path.join(app, ".opencode", "skills", "x"), "junction");
+  lockWith(app, { ".opencode/skills/x/SKILL.md": { item: "skill:x", tool: "opencode", hash: hash(Buffer.from("Mine\n")) } });
+
+  for (const args of [["sync"], ["sync", "--force"], ["remove", "app"]]) {
+    const { code, out } = loadout.run(...args);
+    assert.notEqual(code, 0, out);
+    assert.match(out, /x\/SKILL\.md: reached through a link, loadout deletes only its own files/);
+    assert.equal(read(app, "src/SKILL.md"), "Mine\n");
+  }
 });

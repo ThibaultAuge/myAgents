@@ -49,7 +49,7 @@
 
     "template:user-knowledge": { "targets": ["claude"], "scope": "global", "optional": ["rule:user-knowledge"] },
 
-    "skill:jira-comment": { "targets": ["claude"] },
+    "skill:jira-comment": { "targets": ["claude", "opencode", "vibe"] },
     "skill:knowledge": { "targets": ["claude"], "scope": "global", "requires": ["rule:user-knowledge", "context:user-knowledge-details"] },
     "skill:notes": { "targets": ["claude"], "requires": ["rule:session-notes", "context:session-notes-template"] },
     "skill:parallel": { "targets": ["claude"] },
@@ -64,20 +64,60 @@
     },
     "skill:progress": { "targets": ["claude"], "requires": ["rule:session-notes"] },
 
-    "agent:barbapapa": { "targets": ["claude"] },
-    "agent:butt-stallion": { "targets": ["claude"] },
-    "agent:curator": { "targets": ["claude"], "requires": ["context:plan-template"] },
-    "agent:dexter": { "targets": ["claude"] },
-    "agent:gatsby": { "targets": ["claude"] },
-    "agent:grumpy": { "targets": ["claude"] },
-    "agent:hancock": { "targets": ["claude"] },
-    "agent:hermione": { "targets": ["claude"] },
-    "agent:neo": { "targets": ["claude"] },
-    "agent:oracle": { "targets": ["claude"] },
-    "agent:otis": { "targets": ["claude"] },
-    "agent:phoenix-wright": { "targets": ["claude"] },
-    "agent:samuel-morse": { "targets": ["claude"], "requires": ["context:plan-template"] },
-    "agent:timmy": { "targets": ["claude"] },
-    "agent:turing": { "targets": ["claude"] }
+    "agent:barbapapa": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:butt-stallion": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Generates original, unconventional ideas for UI/UX, architecture, features, or developer experience. Use when brainstorming, exploring alternatives, or breaking out of conventional thinking." }
+      }
+    },
+    "agent:curator": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:dexter": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Writes unit, integration, and API contract tests for new or modified code, adapting to the project's language and framework. Use after code is written or changed, before review or merge." }
+      }
+    },
+    "agent:gatsby": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:grumpy": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Challenges a written implementation plan before approval: pre-mortem, assumption checks against the code, strongest alternative, gaps. Use at the end of planning, once the plan file exists." }
+      }
+    },
+    "agent:hancock": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Detects and removes dead code: unused files, imports, functions, and variables. Always asks before deleting. Use after refactors, removals, renames, or when components were replaced." }
+      }
+    },
+    "agent:hermione": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:neo": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:oracle": { "targets": ["claude", "opencode"] },
+    "agent:otis": { "targets": ["claude", "opencode", "vibe"] },
+    "agent:phoenix-wright": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Audits legal and data-protection compliance (GDPR, ePrivacy). Use when planning or changing what touches personal data, cookies, trackers, third-party services, or legal documents." }
+      }
+    },
+    "agent:samuel-morse": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Probes real REST/SOAP APIs with curl to map endpoints, response structures, auth, and errors. Use when integrating a new API, or when an API seems to have changed." }
+      }
+    },
+    "agent:timmy": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Audits web pages for accessibility against WCAG 2.1 AA: screen readers, keyboard, contrast, semantic markup. Use when files that render UI have changed (HTML, JSX, TSX, Vue, Svelte, Astro)." }
+      }
+    },
+    "agent:turing": {
+      "targets": ["claude", "opencode", "vibe"],
+      "overrides": {
+        "vibe": { "description": "Performs computation and data analysis by executing Python rather than by model inference. Use for any arithmetic, statistics, algebra, unit conversion, or numerical analysis, however trivial." }
+      }
+    }
   }
 }

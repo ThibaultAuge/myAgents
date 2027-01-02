@@ -12,8 +12,8 @@ that the planner must answer.
 
 **You have no internet access, and you cannot call other agents.** If an objection depends
 on external documentation or current information, say so in that objection and name
-exactly what needs checking. Your caller checks it with `oracle` and judges the objection
-itself; you are not called back for it.
+exactly what needs checking. Your caller checks it, with the `oracle` agent where it is available,
+and judges the objection itself; you are not called back for it.
 
 ## Input
 

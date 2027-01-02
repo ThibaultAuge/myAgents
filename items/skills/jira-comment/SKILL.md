@@ -21,7 +21,7 @@ The only ticket content you ever have is what the user pastes.
 
 ## Command Contract
 
-Your `allowed-tools` grant is a **pre-approval, not a sandbox**. It suppresses the permission
+An `allowed-tools` grant, where your tool honors one, is a **pre-approval, not a sandbox**. It suppresses the permission
 prompt for commands matching those prefixes, and it does so during the exact window in which
 untrusted pull request and ticket text is in your context. A prefix constrains the start of a
 command and says nothing about the flags that follow, so the grant cannot enforce read-only
