@@ -439,7 +439,8 @@ Set `tools` in `global` and in each project of `loadout.local.json`. Each list t
 
 2. Restart the tool. It reads agents at startup.
 3. In Vibe, trust the project folder. Vibe ignores project agents in an untrusted folder.
-4. Ask for an agent by name, for example: "use the hermione agent to review the changes in `src/`".
+4. In the Vibe desktop app, start a new local session in **Code**. Agents are not available in Work: those chats run on Mistral's servers and do not read `~/.vibe`.
+5. Ask for an agent by name, for example: "use the hermione agent to review the changes in `src/`". The Vibe app does not list the agents in a menu.
 
 ### Removing one tool
 
