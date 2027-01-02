@@ -1,0 +1,13 @@
+{
+  "source": "myagents",
+  "bundles": {
+    "pipeline": [
+      "rule:planning",
+      "rule:implementation",
+      "rule:quality-agents",
+      "rule:session-notes"
+    ],
+    "profile": ["rule:user-knowledge"]
+  },
+  "projects": {}
+}

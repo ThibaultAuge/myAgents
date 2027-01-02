@@ -5,13 +5,13 @@ description: Use when porting, comparing, or referencing an OpenCode agent or or
 # OpenCode to Claude Code conversion
 
 ## Current State
-The status of `OpenCode/` is stated in the Scope section of `AGENTS.md`. Its `primary/` and `subagent/` layout is described in [README.md, Legacy: OpenCode](../../README.md#legacy-opencode), and the mapping of the OpenCode orchestrators to Claude Code rules in [README.md, Rules](../../README.md#rules).
+The original OpenCode agent set is no longer in the working tree; the git tag `legacy-opencode` keeps it. Read a file with `git show "legacy-opencode:OpenCode/agents/<primary|subagent>/<file>"`. Its layout is described in [README.md, Legacy: OpenCode](../../README.md#legacy-opencode), and the mapping of the OpenCode orchestrators to Claude Code rules in [README.md, Rules](../../README.md#rules).
 
 Claude Code has no `primary` mode: every file in `agents/` is a subagent invoked from the main session, so orchestrators became rules, not agents.
 
 ## Relevant Files
-- `OpenCode/agents/primary/`, `OpenCode/agents/subagent/`
-- `ClaudeCode/agents/`, `ClaudeCode/rules/`
+- `OpenCode/agents/primary/`, `OpenCode/agents/subagent/` (at the tag `legacy-opencode`)
+- `items/agents/`, `items/rules/`
 
 ## Usage
 Frontmatter mapping applied to every converted agent:

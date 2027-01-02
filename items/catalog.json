@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "items": {
+    "instructions:global": { "targets": ["claude"], "scope": "global", "requires": [], "optional": ["rule:user-knowledge"] },
+
+    "rule:planning": {
+      "targets": ["claude"],
+      "requires": [
+        "rule:quality-agents", "rule:implementation",
+        "context:plan-template", "context:pipeline-reports", "context:agent-opt-outs",
+        "agent:barbapapa", "agent:butt-stallion", "agent:grumpy", "agent:neo", "agent:oracle", "agent:samuel-morse"
+      ],
+      "optional": ["agent:phoenix-wright", "rule:user-knowledge"]
+    },
+    "rule:implementation": {
+      "targets": ["claude"],
+      "requires": [
+        "rule:quality-agents",
+        "context:plan-template", "context:pipeline-reports",
+        "agent:curator", "agent:dexter", "agent:hancock", "agent:hermione", "agent:neo", "agent:otis", "agent:turing",
+        "skill:jira-comment"
+      ],
+      "optional": ["agent:gatsby", "agent:timmy", "agent:phoenix-wright", "rule:user-knowledge"]
+    },
+    "rule:quality-agents": {
+      "targets": ["claude"],
+      "requires": [
+        "rule:implementation", "context:agent-opt-outs",
+        "agent:curator", "agent:dexter", "agent:hancock", "agent:hermione", "agent:neo", "agent:otis", "agent:turing",
+        "skill:pr-review", "skill:parallel"
+      ],
+      "optional": ["agent:gatsby", "agent:timmy", "agent:phoenix-wright", "agent:grumpy"]
+    },
+    "rule:session-notes": {
+      "targets": ["claude"],
+      "requires": ["context:session-notes-template", "skill:notes", "skill:progress"]
+    },
+    "rule:user-knowledge": {
+      "targets": ["claude"],
+      "scope": "global",
+      "requires": ["context:user-knowledge-details", "skill:knowledge", "template:user-knowledge"]
+    },
+
+    "context:agent-opt-outs": { "targets": ["claude"], "optional": ["rule:quality-agents"] },
+    "context:pipeline-reports": { "targets": ["claude"], "optional": ["rule:implementation"] },
+    "context:plan-template": { "targets": ["claude"], "optional": ["rule:planning"] },
+    "context:session-notes-template": { "targets": ["claude"], "optional": ["rule:session-notes"] },
+    "context:user-knowledge-details": { "targets": ["claude"], "scope": "global", "optional": ["rule:user-knowledge"] },
+
+    "template:user-knowledge": { "targets": ["claude"], "scope": "global", "optional": ["rule:user-knowledge"] },
+
+    "skill:jira-comment": { "targets": ["claude"] },
+    "skill:knowledge": { "targets": ["claude"], "scope": "global", "requires": ["rule:user-knowledge", "context:user-knowledge-details"] },
+    "skill:notes": { "targets": ["claude"], "requires": ["rule:session-notes", "context:session-notes-template"] },
+    "skill:parallel": { "targets": ["claude"] },
+    "skill:pr-review": {
+      "targets": ["claude"],
+      "requires": [
+        "rule:implementation", "rule:quality-agents",
+        "context:agent-opt-outs", "context:pipeline-reports",
+        "agent:hermione", "agent:neo"
+      ],
+      "optional": ["agent:gatsby", "agent:timmy", "agent:phoenix-wright"]
+    },
+    "skill:progress": { "targets": ["claude"], "requires": ["rule:session-notes"] },
+
+    "agent:barbapapa": { "targets": ["claude"] },
+    "agent:butt-stallion": { "targets": ["claude"] },
+    "agent:curator": { "targets": ["claude"], "requires": ["context:plan-template"] },
+    "agent:dexter": { "targets": ["claude"] },
+    "agent:gatsby": { "targets": ["claude"] },
+    "agent:grumpy": { "targets": ["claude"] },
+    "agent:hancock": { "targets": ["claude"] },
+    "agent:hermione": { "targets": ["claude"] },
+    "agent:neo": { "targets": ["claude"] },
+    "agent:oracle": { "targets": ["claude"] },
+    "agent:otis": { "targets": ["claude"] },
+    "agent:phoenix-wright": { "targets": ["claude"] },
+    "agent:samuel-morse": { "targets": ["claude"], "requires": ["context:plan-template"] },
+    "agent:timmy": { "targets": ["claude"] },
+    "agent:turing": { "targets": ["claude"] }
+  }
+}

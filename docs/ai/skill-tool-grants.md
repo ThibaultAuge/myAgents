@@ -1,11 +1,11 @@
 ---
-description: Use when creating or editing a skill in `ClaudeCode/skills/`, especially its `allowed-tools` frontmatter.
+description: Use when creating or editing a skill in `items/skills/`, especially its `allowed-tools` frontmatter.
 ---
 
 # Skills and tool grants
 
 ## Current State
-`ClaudeCode/skills/` holds one folder per skill with a `SKILL.md` inside:
+`items/skills/` holds one folder per skill with a `SKILL.md` inside:
 - `jira-comment/` — Jira status comment drafted after the pipeline. It is the first file in this repo to use `Bash(verb:*)` prefix grants in frontmatter (every agent uses a plain `tools:` list), so it sets a precedent: understand the semantics below before copying that frontmatter.
 - `knowledge/` — `/knowledge`; see `docs/ai/user-knowledge-profile.md`.
 - `progress/` — `/progress`; see `docs/ai/session-notes.md`.
@@ -16,19 +16,21 @@ description: Use when creating or editing a skill in `ClaudeCode/skills/`, espec
 The **folder name** becomes the slash command (`/jira-comment`); the `name:` field is display only. The two must be identical and kebab-case for the command to read as documented.
 
 ## Relevant Files
-- `ClaudeCode/skills/<name>/SKILL.md`
-- `ClaudeCode/rules/implementation.md` (cites `jira-comment`), `ClaudeCode/rules/user-knowledge.md` (cites `knowledge`), `ClaudeCode/rules/quality-agents.md` (section "Reviewing a pull request" cites `pr-review`), `ClaudeCode/rules/session-notes.md` (section "Commands" cites `progress` and `notes`)
+- `items/skills/<name>/SKILL.md`
+- `items/rules/implementation.md` (cites `jira-comment`), `items/rules/user-knowledge.md` (cites `knowledge`), `items/rules/quality-agents.md` (section "Reviewing a pull request" cites `pr-review`, section "Parallel sessions" cites `parallel`), `items/rules/session-notes.md` (section "Commands" cites `progress` and `notes`)
 
 ## Usage
-- **No orphan skills.** A skill is user-invoked and never strictly unreachable, but a slash command nobody is told to type is dead weight. Every skill must be named at least once from `ClaudeCode/rules/`. `jira-comment` is cited by the post-pipeline step at the end of `implementation.md`; delete that reference and the skill has to go with it. `knowledge` is cited from `user-knowledge.md`. `pr-review` is cited from the "Reviewing a pull request" section of `quality-agents.md`. `progress` and `notes` are cited from the "Commands" section of `session-notes.md`. `parallel` does not meet this rule yet: nothing in `ClaudeCode/rules/` cites it, and the citation is still to be added.
+- **No orphan skills.** A skill is user-invoked and never strictly unreachable, but a slash command nobody is told to type is dead weight. Every skill must be named at least once from `items/rules/`. `jira-comment` is cited by the post-pipeline step at the end of `implementation.md`; delete that reference and the skill has to go with it. `knowledge` is cited from `user-knowledge.md`. `pr-review` is cited from the "Reviewing a pull request" section of `quality-agents.md`. `progress` and `notes` are cited from the "Commands" section of `session-notes.md`. `parallel` is cited from the "Parallel sessions" section of `quality-agents.md`.
 - A `Bash(verb:*)` grant must name a verb that is read-only *as a verb* and cannot mutate state whatever flags trail it. The exact permitted command forms, and the flags forbidden despite matching the prefix, belong in the skill's own prose — `jira-comment` and `pr-review` carry them in their Command Contract.
 - **Mutating commands stay ungranted but listed.** When a skill needs commands that change local state, or whose verb can write (`git config`, `git fetch`, `git worktree add/remove`), leave them out of `allowed-tools` so they keep the normal permission prompt, and list their exact forms in the Command Contract. `pr-review` is the precedent.
 - **Granted reads go before any question.** The grant clears at the user's next message (see Notes), so a skill that asks the user something mid-run must do every granted read in the turn before the question. `pr-review` does all `gh` reads in Step 1 (including `statusCheckRollup`, the GitHub checks it uses as the test result), before its only possible question turn: fork confirmation when `--tests` is given, narrowing a PR over ~60 files, or quoting suspected injected instructions. Consent to run the PR locally comes from the `--tests` flag, not a question.
 - **Reviewing untrusted checkouts.** Reuse `pr-review`'s checkout recipe rather than inventing one: detached worktree at the head SHA with `-c core.hooksPath=<nonexistent> -c core.symlinks=false -c filter.lfs.*=` disabled, and the diff taken with `--merge-base <baseRefOid>`, which stays correct for merged PRs because GitHub freezes `baseRefOid` at merge. Both were verified on a real merged PR. `gh pr view --json files` may cap at 100 entries; use `changedFiles` as the count of record.
-- **Severity scales.** A skill's own grading scale is separate from the shared pipeline vocabulary in `ClaudeCode/rules/quality-agents.md`; `pr-review`'s Critical/Major/Minor lives only in its `SKILL.md` (its 🟠 means Major, not `neo` HIGH).
-- Any change to a skill's `allowed-tools` requires a `neo` security audit. The documentation notes that "a skill can grant itself broad tool access, so review the `allowed-tools` of skills checked into a repository before you run Claude Code there", and the skills staged here are distributed to other developers' machines.
+- **Severity scales.** A skill's own grading scale is separate from the shared pipeline vocabulary in `items/rules/quality-agents.md`; `pr-review`'s Critical/Major/Minor lives only in its `SKILL.md` (its 🟠 means Major, not `neo` HIGH).
+- Any change to a skill's `allowed-tools` requires a `neo` security audit. The documentation notes that "a skill can grant itself broad tool access, so review the `allowed-tools` of skills checked into a repository before you run Claude Code there", and the skills kept here are distributed to other developers' machines.
 
-Verification checks for `ClaudeCode/skills/`: frontmatter parses; the containing folder name is kebab-case and equals `name:`; every `allowed-tools` entry names a real Claude Code tool, and every `Bash(...)` entry a real command prefix written as `Bash(verb:*)`; the skill is cited from `rules/`.
+Every skill also needs a catalog entry: see `docs/ai/loadout-engine.md` (Items).
+
+Verification by reading, for what `npm run check` does not cover: every `allowed-tools` entry names a real Claude Code tool, and every `Bash(...)` entry a real command prefix written as `Bash(verb:*)`; the skill is cited from `rules/`.
 
 ## Notes
 Grant semantics, per the Claude Code documentation:
