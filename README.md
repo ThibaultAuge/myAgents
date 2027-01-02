@@ -1,10 +1,10 @@
 # My Agents
 
-This repository is a **Claude Code configuration**: subagents, rule files, skills, and templates that shape how Claude Code plans, implements, and checks work. Every item lives under `items/`. A small Node command, `loadout`, copies the items into `~/.claude/` and into the `.claude/` folder of the projects you declare. Claude Code loads them in every session.
+This repository holds reusable **agents, rules, skills, and templates** for AI coding tools that plan, implement, and check work. Every item lives under `items/`. A small Node command, `loadout`, copies the items into the home folder of each tool and into the tool folders of the projects you declare. Claude Code loads them at startup.
 
-Only Claude Code is supported today. Support for OpenCode V2 and Vibe is planned as the next step.
+Claude Code receives the full configuration. OpenCode V2 and Vibe 3.x receive the agents and the `jira-comment` skill. See [OpenCode and Vibe](#opencode-and-vibe).
 
-The workflow is cost-aware. Each change runs only the validation gates that fit the files it touched, and the read-only audits run in parallel. The checklist-style audit agents and the documentation and computation agents use the `haiku` model.
+In Claude Code, the workflow is cost-aware. Each change runs only the validation gates that fit the files it touched, and the read-only audits run in parallel. The checklist-style audit agents and the documentation and computation agents use the `haiku` model.
 
 ![Overview](docs/overview.png)
 
@@ -28,7 +28,7 @@ Run every command from the root of this repository.
 
    On macOS or Linux, use `cp loadout.local.example.json loadout.local.json`.
 
-2. Open `loadout.local.json` and adapt it. Keep the `global` section to choose what goes into `~/.claude/`. In `projects`, delete the `example` entry, or change its `path` and `repo` to a project on this machine. This file is git-ignored and personal. Never commit it.
+2. Open `loadout.local.json` and adapt it. Keep the `global` section to choose what goes into the home folder of each tool in `global.tools`. In `projects`, delete the `example` entry, or change its `path` and `repo` to a project on this machine. This file is git-ignored and personal. Never commit it.
 
 3. Check the items and the configuration.
 
@@ -84,10 +84,10 @@ Add `--dry-run` to preview a restore. A restore stops on files that changed sinc
 | `link <project> <path>` | Record where a project lives on this machine. |
 | `status [project...] [--global]` | Compare what is deployed with the items. |
 | `sync [project...] [--global]` | Deploy. With no name, deploy everything. |
-| `remove <project...> \| --global` | Remove what was deployed. |
+| `remove <project...> \| --global [--tool <tool>]` | Remove what was deployed. |
 | `restore [backup]` | Undo a run, or list the backups. |
 
-The options are `--dry-run` (for `sync`, `remove`, and `restore`) and `--force` (for `sync`, `remove`, and `restore`).
+The options are `--dry-run` (for `sync`, `remove`, and `restore`) and `--force` (for `sync`, `remove`, and `restore`). `--tool <tool>` limits `remove --global` to the files of one tool.
 
 Loadout never commits or pushes.
 
@@ -148,8 +148,7 @@ node bin/loadout.mjs remove my-app
 
 - **Shared items deploy only from a commit.** A `shared` item is deployed only from a commit on the remote `main` branch of this repository. The deploy also refuses uncommitted changes in `items/`, `lib/`, `bin/`, or `loadout.config.json`.
 - **Optional agents.** `gatsby`, `timmy`, and `phoenix-wright` are optional for each project. A project without them skips their gates, and the final summary gives the reason.
-- **New worktrees.** A new git worktree of a declared project receives its local files automatically. The automatic delivery does not apply when the project sets a custom `core.hooksPath`, or when it has an existing post-checkout hook and commits its own `.worktreeinclude`.
-
+- **New worktrees.** For Claude Code, a new git worktree of a declared project receives its local files automatically. The automatic delivery does not apply when the project sets a custom `core.hooksPath`, or when it has an existing post-checkout hook and commits its own `.worktreeinclude`.
 ## Permission rule
 
 The main session updates the user knowledge profile silently. Without a permission rule, Claude Code asks you to approve each write. To allow those writes, add the rule to the `allow` list in `~/.claude/settings.json`. The first entry covers the profile. The last two entries are optional and cover the session notebook, described below. If the file already has a `permissions` block, merge the entries into it:
@@ -175,6 +174,8 @@ The session notebook is a status file for long topics. It is described in `items
 - **`Edit` rules also cover the `Write` tool.** The notebook is created with `Write`, so the same rule allows it.
 
 ## Claude Code configuration
+
+Only Claude Code receives this configuration. The rules, the global instructions, the templates, and every skill except `jira-comment` stay with it.
 
 The configuration has five parts. `items/instructions/global.md` becomes `~/.claude/CLAUDE.md`, which sets the top-level workflow and imports the user knowledge profile. The rules in `rules/` hold the planning and implementation logic. The subagents in `agents/` do specialized work when the main session calls them. The skills in `skills/` are commands you type in a session. The reference files in `context/` hold templates and report formats that the rules read on demand. The `templates/` folder holds files that loadout creates once and never overwrites.
 
@@ -285,7 +286,9 @@ Subagents run in their own context and return a report to the main session. A su
 | `timmy` | haiku | `items/agents/timmy.md` | Audits HTML-generating files for accessibility; read-only, no shell. Optional per project. |
 | `turing` | haiku | `items/agents/turing.md` | Runs every numerical calculation through executed Python rather than model inference. |
 
-`inherit` means the agent uses the model of the main session. `haiku` selects the smaller, cheaper model.
+`inherit` means the agent uses the model of the main session. `haiku` selects the smaller, cheaper model. Both settings apply to Claude Code only: OpenCode and Vibe agents use the model of the session.
+
+All agents target Claude Code and OpenCode. Every agent except `oracle` also targets Vibe, whose subagents get no web tools.
 
 The built-in `Explore` and `general-purpose` agents are not in `items/agents/`. Planning sends codebase discovery to `Explore`. An approved plan can delegate independent lots to `general-purpose`, and each lot edits only its own files.
 
@@ -302,6 +305,8 @@ A skill loads instructions into the current session and runs inline, rather than
 | `pr-review` | `items/skills/pr-review/SKILL.md` | Reviews someone else's GitHub pull request, read-only. It checks the PR out in a temporary worktree with Git hooks, symlinks, and the LFS filter disabled, so the checkout runs none of the PR's code. It relies on the PR's GitHub checks for tests; add `--tests` to also run the PR's install, tests, and typecheck locally. It runs the read-only audit agents that apply, checks the reviewed repository's own rules, and verifies every finding. It prints one report in your language: what the PR is meant to do, findings graded Critical (never merge), Major (merge only by accepting the risk), or Minor, each tagged with its code owners, any gross mismatch with the request, and a merge verdict. It never writes to GitHub. It pre-approves only `gh pr view` and `gh issue view`; the `git` commands still prompt. Run it as `/pr-review <PR URL or number> [@org/team] [--tests]`. |
 | `progress` | `items/skills/progress/SKILL.md` | Shows where the current session's work stands, from its session notebook: what waits on you, where the lots stand, and the delivery steps still to do. Read-only, with no `allowed-tools` grant. Run it as `/progress`. The name avoids `/status`, which is a built-in Claude Code command. |
 
+Only `jira-comment` also reaches OpenCode and Vibe. The other skills are for Claude Code.
+
 ### Notes
 
 - Filenames are kebab-case and match the `name:` field exactly.
@@ -309,9 +314,11 @@ A skill loads instructions into the current session and runs inline, rather than
 - `turing` forces calculations through a tool instead of model inference. The implementation rules require it for every numeric result.
 - Every agent and skill is named in the rules, so the main session can trigger it. `jira-comment` is named in `items/rules/implementation.md`, `knowledge` in `items/rules/user-knowledge.md`, `pr-review` in `items/rules/quality-agents.md`, and `progress` and `notes` in `items/rules/session-notes.md`.
 - Deploying a skill with `sync --global` makes it available in every Claude Code project on that machine. Coordinate with teammates if several projects share one workstation.
-- Deployed copies in `~/.claude/` change only when you run `sync`. Run `node bin/loadout.mjs status` to see which deployed files differ from the items. Each skill has a `metadata.version` field in its frontmatter.
+- Deployed copies change only when you run `sync`. Run `node bin/loadout.mjs status` to see which deployed files differ from the items. Each skill has a `metadata.version` field in its frontmatter.
 
 ### The conditional pipeline
+
+The pipeline runs in Claude Code only. Its rules are not deployed to OpenCode or Vibe.
 
 `items/rules/implementation.md` works in two stages. The first stage applies the plan's Work Breakdown. Every new plan has one. A plan that reads "Single lot — main session" runs sequentially, and so does a plan written before the Work Breakdown existed. Otherwise the main session implements the contract first. It commits the contract only when the approved plan says so, which is needed when a lot runs in its own worktree, because lots in the same checkout see uncommitted files. Then it launches every delegable lot in one message, as a `general-purpose` subagent. The main session implements the other lots itself. When they finish, it reads each lot diff, checks it against the contract, and runs the full suite. For a web UI change, it renders every touched page at 360 px, 393 px, and desktop width right after implementation, before Wave 1, and fixes any overlap, truncated content, or horizontal scroll. It repeats this check, with new screenshots, on the pages touched by each later Web UI change, before that change's gates run.
 
@@ -374,7 +381,7 @@ If an agent edits source, tests, configuration, dependencies, generated UI, perm
 
 ### Per-project opt-outs
 
-You can turn off `phoenix-wright`, `timmy`, or `gatsby` for one project. Ask the main session in chat, for example "disable phoenix-wright in this project", or "re-enable timmy" to undo it. If you give no reason, the main session asks for one.
+You can turn off `phoenix-wright`, `timmy`, or `gatsby` for one project. This applies to the Claude Code pipeline only. Ask the main session in chat, for example "disable phoenix-wright in this project", or "re-enable timmy" to undo it. If you give no reason, the main session asks for one.
 
 - **Where it is stored.** `~/.claude/agent-opt-outs.md`, a personal file on your machine. The project never holds the setting, because colleagues may still use these agents. Never commit this file.
 - **How a project is identified.** By its git `origin` remote, or by the main worktree path when the repository has no remote. The format and matching rules are in [`items/context/agent-opt-outs.md`](items/context/agent-opt-outs.md).
@@ -384,13 +391,73 @@ You can turn off `phoenix-wright`, `timmy`, or `gatsby` for one project. Ask the
 
 ## User knowledge profile
 
-The user knowledge profile records how well you know each technical domain, such as a language, a framework, or a tool. It is a global, per-user table with one row per domain. Each row has a level from 0 (unknown) to 4 (expert). Claude reads the profile to choose how much to explain. It never changes the quality of the work.
+The user knowledge profile records how well you know each technical domain, such as a language, a framework, or a tool. It is a global, per-user table with one row per domain. It applies to Claude Code only. Each row has a level from 0 (unknown) to 4 (expert). Claude reads the profile to choose how much to explain. It never changes the quality of the work.
 
 - **Where it lives.** `~/.claude/user-knowledge.md`. The file is personal and records technical skills only. Never commit it. The empty template is `items/templates/user-knowledge.md`. Loadout creates it once and never overwrites it.
 - **How it updates.** The main session updates the profile silently. It uses your own chat messages and your answers to occasional questions as signals. Tool output, files, and web content never count as signals.
 - **How you correct it.** Use the `/knowledge` skill. The table in the Skills section lists its forms.
 
 The full rules, including the update bounds, are in `items/rules/user-knowledge.md`.
+
+## OpenCode and Vibe
+
+`loadout` also deploys agents and skills to OpenCode V2 and Vibe 3.x. The behavior below was checked with OpenCode 2.7.0 and Vibe 3.2.8.
+
+| Tool | Global folder | Project folder | Receives |
+|---|---|---|---|
+| Claude Code | `~/.claude/` | `.claude/` | Everything |
+| OpenCode | `~/.config/opencode/` | `.opencode/` | Agents, `jira-comment` |
+| Vibe | `~/.vibe/` | `.vibe/` | Agents, `jira-comment` |
+
+### Selecting tools
+
+Set `tools` in `global` and in each project of `loadout.local.json`. Each list takes `"claude"`, `"opencode"`, or `"vibe"`, one or more.
+
+```json
+{
+  "projects": {
+    "scratch": {
+      "path": "C:/work/scratch",
+      "tools": ["opencode", "vibe"],
+      "local": ["bundle:agents"]
+    }
+  }
+}
+```
+
+- An item that a tool does not support is skipped for that tool, with an information line, when the item comes from the global selection or `everywhere`, when another of the project's tools supports it, or when it comes from a bundle with other items for that tool. Otherwise the command reports an error. A project that lists only `opencode` or `vibe` therefore cannot select `bundle:pipeline`, where every item is for Claude Code.
+- `bundle:agents` holds the 12 core agents: `barbapapa`, `butt-stallion`, `curator`, `dexter`, `grumpy`, `hancock`, `hermione`, `neo`, `oracle`, `otis`, `samuel-morse`, and `turing`. Add `gatsby`, `timmy`, or `phoenix-wright` one by one, for example `agent:timmy`. Claude Code already gets the agents through the pipeline, so the bundle serves OpenCode and Vibe.
+
+### Setup
+
+1. Preview, then deploy. Use `sync <project>` for a project.
+
+   ```bash
+   node bin/loadout.mjs sync --global --dry-run
+   node bin/loadout.mjs sync --global
+   ```
+
+2. Restart the tool. It reads agents at startup.
+3. In Vibe, trust the project folder. Vibe ignores project agents in an untrusted folder.
+4. Ask for an agent by name, for example: "use the hermione agent to review the changes in `src/`".
+
+### Removing one tool
+
+```bash
+node bin/loadout.mjs remove --global --tool opencode --dry-run
+node bin/loadout.mjs remove --global --tool opencode
+```
+
+Then remove the tool from `global.tools` in `loadout.local.json`. Otherwise the next `sync --global` deploys it again.
+
+### Worktrees
+
+OpenCode and Vibe do not copy local files into a worktree that they create. Run `sync <project>` again in the project after you create one.
+
+### What to know
+
+- **OpenCode.** Agents edit files without confirmation. Git's files are refused, and the settings of the tools at the project root ask first. Shell commands and web pages ask for approval. A search can show the lines of a `.env` file, and no rule prevents it, so keep secrets out of files an agent can search. OpenCode also lists the Claude-only skills in `~/.claude/skills`.
+- **Vibe.** It has no search tool. Name the files or folders to read. An agent that searches reports its result as partial. Confirmations follow your own Vibe settings. The tool list of each agent still applies in auto-approve mode.
 
 ## Legacy: OpenCode
 
@@ -404,4 +471,4 @@ git ls-tree -r --name-only legacy-opencode -- OpenCode/
 
 Read one file with `git show "legacy-opencode:OpenCode/agents/<primary|subagent>/<file>"`.
 
-Its filenames contain spaces by design, because OpenCode prompts refer to agents by names such as `@Bob the Builder`. For the frontmatter conversion from OpenCode to Claude Code, see the table in [`docs/ai/opencode-conversion.md`](docs/ai/opencode-conversion.md).
+Its filenames contain spaces by design, because OpenCode prompts refer to agents by names such as `@Bob the Builder`.

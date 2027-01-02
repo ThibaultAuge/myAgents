@@ -1,7 +1,7 @@
 # Repository Instructions
 
 ## Scope
-- Reusable Claude Code agents, rules, and skills (the "items"), plus `loadout`, the Node command that deploys them to `~/.claude/` and to projects. Items are Markdown; agents and skills have YAML frontmatter followed by the prompt.
+- Reusable agents, rules, and skills (the "items"), written for Claude Code, plus `loadout`, the Node command that deploys them globally and to projects, for Claude Code, OpenCode, and Vibe. Items are Markdown; agents and skills have YAML frontmatter.
 
 ## Layout
 - `items/agents/` — subagents (`docs/ai/agent-files.md`).
@@ -19,7 +19,7 @@
 - `curator` is the only agent that updates AI-facing current-state docs: the AI context paths in the change classification of `items/rules/implementation.md`, and their sources in `items/`. `otis` writes human-facing docs only.
 - Each fact is documented in one place; other docs link to it (single-source rule in `items/agents/curator.md`).
 - `~/.claude/user-knowledge.md`, `~/.claude/agent-opt-outs.md`, and `loadout.local.json` are personal: never commit them.
-- Edit items here, never their deployed copies. An edit has no effect until `loadout sync`; after a frontmatter change, also restart Claude Code.
+- Edit items here, never their deployed copies. An edit has no effect until `loadout sync`; after a frontmatter change, also restart the tool.
 - After changing items, configuration, or the engine, run `npm run check` and `npm test`. They do not judge prompts: also read the changed Markdown for broken references and contradictions with related items.
 
 ## AI context index
@@ -28,6 +28,6 @@
 - `docs/ai/skill-tool-grants.md` — Use when creating or editing a skill in `items/skills/`, especially its `allowed-tools` frontmatter.
 - `docs/ai/user-knowledge-profile.md` — Use when editing the user knowledge rule, its profile template, or the `/knowledge` skill.
 - `docs/ai/session-notes.md` — Use when editing the session notebook rule, its template, or the `/progress` or `/notes` skill.
-- `docs/ai/opencode-conversion.md` — Use when porting, comparing, or referencing an OpenCode agent or orchestrator against its Claude Code counterpart.
+- `docs/ai/tool-adapters.md` — Use when adding or editing an agent or a skill that targets OpenCode or Vibe, changing `overrides` or `models` in `items/catalog.json`, or editing an adapter in `lib/adapters/`.
 
 Human documentation: `README.md` and `docs/`.
